@@ -9,6 +9,8 @@ import java.util.List;
 public interface EventApplicationRepository extends JpaRepository<EventApplication, Long> {
     boolean existsByUserIdAndEventId(Long userId, Long eventId);
 
+    long countByStatus(EventApplicationStatus status);
+
     List<EventApplication> findByEventId(Long eventId);
 
     long countByEventIdAndStatus(
