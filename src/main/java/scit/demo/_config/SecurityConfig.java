@@ -59,29 +59,22 @@ public class SecurityConfig {
                                 "/swagger-ui.html"
                         ).permitAll()
 
-                        // 행사 목록 및 상세 조회
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/events/**"
-                        ).permitAll()
+                        // 행사 신청 / 신청자 목록 / 승인 / 반려
+                        // "/api/events/**" 보다 먼저 와야 함
+                        .requestMatchers(HttpMethod.POST, "/api/events/*/applications").hasRole("USER")
 
-                        // 행사 생성
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/events"
-                        ).hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/events/*/applications").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/applications/*/approve").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/applications/*/reject").hasRole("ADMIN")
 
-                        // 행사 수정
-                        .requestMatchers(
-                                HttpMethod.PATCH,
-                                "/api/events/**"
-                        ).hasRole("ADMIN")
+                        // 행사 조회
+                        // 신청자 목록 API보다 뒤에 있어야 함
+                        .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()
 
-                        // 행사 삭제
-                        .requestMatchers(
-                                HttpMethod.DELETE,
-                                "/api/events/**"
-                        ).hasRole("ADMIN")
+                        // 행사 생성 / 수정 / 삭제
+                        .requestMatchers(HttpMethod.POST, "/api/events").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/events/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/events/**").hasRole("ADMIN")
 
                         // 기타 관리자 API
                         .requestMatchers("/admin/**")

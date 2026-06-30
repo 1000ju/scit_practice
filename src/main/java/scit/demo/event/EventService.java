@@ -14,6 +14,8 @@ import scit.demo.event.dto.EventCreateRequest;
 import scit.demo.event.dto.EventListResponse;
 import scit.demo.event.dto.EventResponse;
 import scit.demo.event.dto.EventUpdateRequest;
+import scit.demo.eventapplication.EventApplicationRepository;
+import scit.demo.eventapplication.entity.EventApplicationStatus;
 
 import java.util.List;
 
@@ -24,6 +26,7 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final EventApplicationRepository eventApplicationRepository;
 
     @Transactional
     public EventResponse createEvent(
@@ -53,18 +56,19 @@ public class EventService {
 
     public List<EventListResponse> getEvents() {
         return eventRepository
-                .findAllByStatusNotOrderByEventDateAsc(
-                        EventStatus.DELETED
-                )
+                .findAllByStatusNotOrderByEventDateAsc(EventStatus.DELETED)
                 .stream()
-                .map(EventListResponse::from)
+                .map(event -> EventListResponse.from(
+                        event,
+                        countApprovedApplications(event.getId())
+                ))
                 .toList();
     }
 
     public EventResponse getEvent(Long eventId) {
         Event event = getActiveEvent(eventId);
 
-        return EventResponse.from(event);
+        return EventResponse.from(event,  countApprovedApplications(event.getId()));
     }
 
     @Transactional
@@ -85,7 +89,9 @@ public class EventService {
         // @PreUpdate를 실행해 updatedAt을 응답에 반영
         eventRepository.flush();
 
-        return EventResponse.from(event);
+
+
+        return EventResponse.from(event, countApprovedApplications(event.getId()));
     }
 
     @Transactional
@@ -110,5 +116,12 @@ public class EventService {
         }
 
         return event;
+    }
+
+    private long countApprovedApplications(Long eventId) {
+        return eventApplicationRepository.countByEventIdAndStatus(
+                eventId,
+                EventApplicationStatus.APPROVED
+        );
     }
 }
