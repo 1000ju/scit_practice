@@ -74,7 +74,7 @@ public class AuthController {
             summary = "Access Token 재발급",
             description = "Access Token을 이용해 새로운 Access Token을 발급합니다. 임의로 header에서 뽑아서 사용중.  cookie-refreshToken구조로 변경하면 임의로 추출할 필요가 없음. filter에서 막혀서 api가 안될 수도 있음"
     )
-    @SecurityRequirement(name = SECURITY_SCHEME_NAME)
+    //@SecurityRequirement(name = SECURITY_SCHEME_NAME)
     @PostMapping("/reissue")
     public ReissueResponse reissue(
             @Parameter(hidden = true)
